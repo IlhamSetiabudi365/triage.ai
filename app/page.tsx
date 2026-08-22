@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { InputBox } from "@/components/InputBox";
+import { NeuralBackground } from "@/components/NeuralBackground";
 import { ResultsPanel } from "@/components/ResultsPanel";
 
 function localToday(): string {
@@ -17,6 +18,12 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<string[]>([]);
   const [ics, setIcs] = useState<string | null>(null);
+  const [typingTick, setTypingTick] = useState(0);
+
+  function handleChange(next: string) {
+    setValue(next);
+    setTypingTick((tick) => tick + 1);
+  }
 
   async function submit() {
     const input = value.trim();
@@ -54,13 +61,14 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-white px-4 py-20">
-      <div className="mx-auto w-full max-w-xl">
+    <main className="min-h-screen px-4 py-20">
+      <NeuralBackground typingTick={typingTick} processing={loading} />
+      <div className="relative z-10 mx-auto w-full max-w-xl">
         <h1 className="mb-12 text-4xl font-light text-gray-900">triage.ai</h1>
         <InputBox
           value={value}
           loading={loading}
-          onChange={setValue}
+          onChange={handleChange}
           onSubmit={submit}
         />
         <ResultsPanel messages={messages} ics={ics} />
